@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Portal — S S A H &amp; Associates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --shell-bg:#eef1f4;
+    --ink:#10233f;
+    --ink-2:#16314f;
+    --paper:#fbf7ec;
+    --paper-line:#ddd2b4;
+    --brass:#ab8330;
+    --brass-dark:#8a6824;
+    --text:#1c2433;
+    --muted:#6b7280;
+    --ok:#1f5c3f;
+    --warn:#8a2a1f;
+    --slate:#555f6b;
+    --radius:8px;
+    --shadow:0 1px 2px rgba(16,35,63,.06), 0 8px 20px rgba(16,35,63,.10);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--shell-bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .font-display{font-family:'Source Serif 4',serif;}
+  .font-mono{font-family:'IBM Plex Mono',monospace;}
+  .muted{color:var(--muted);}
+  .hidden{display:none !important;}
+  button{font-family:inherit;}
+  a{color:inherit;}
+
+  :focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+
+  .eyebrow{
+    font-size:.68rem; text-transform:uppercase; letter-spacing:.09em;
+    color:var(--brass-dark); font-weight:600; margin:0 0 2px;
+  }
+
+  /* ============ BUTTONS ============ */
+  .btn{
+    appearance:none; border:1px solid var(--ink); background:var(--ink); color:#fff;
+    padding:10px 18px; border-radius:6px; font-size:.88rem; font-weight:600;
+    cursor:pointer; transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:hover{opacity:.92;}
+  .btn:active{transform:scale(.98);}
+  .btn--ghost{
+    background:transparent; color:var(--ink); border:1px solid var(--paper-line);
+    text-decoration:none; display:inline-flex; align-items:center;
+  }
+  .btn--ghost:hover{border-color:var(--brass); color:var(--brass-dark);}
+  .btn--full{width:100%;}
+  .btn--text{
+    background:none; border:none; color:var(--muted); font-size:.82rem;
+    cursor:pointer; text-decoration:underline; padding:4px 0;
+  }
+
+  /* ============ LAYOUT SHELLS ============ */
+  .view{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
+  .view--top{align-items:flex-start;}
+
+  .card{
+    width:100%; max-width:420px; background:#fff; border-radius:14px;
+    box-shadow:var(--shadow); padding:36px 32px; border:1px solid #e3e7ee;
+  }
+
+  .seal{
+    width:52px; height:52px; border-radius:50%; border:2.5px solid var(--brass);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Source Serif 4',serif; font-weight:700; color:var(--brass);
+    font-size:1.05rem; margin:0 auto 18px; position:relative;
+    animation:sealIn .5s ease-out;
+  }
+  .seal::after{
+    content:''; position:absolute; inset:5px; border:1px solid var(--brass); border-radius:50%; opacity:.5;
+  }
+  @keyframes sealIn{ 0%{opacity:0; transform:scale(.5);} 100%{opacity:1; transform:scale(1);} }
+
+  .card h1{
+    font-size:1.3rem; text-align:center; margin:0 0 2px; font-weight:600;
+  }
+  .card .subtitle{ text-align:center; color:var(--muted); font-size:.85rem; margin:0 0 28px; }
+
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block; font-size:.78rem; font-weight:600; color:var(--ink-2);
+    margin-bottom:6px; letter-spacing:.01em;
+  }
+  .field input{
+    width:100%; padding:11px 13px; border:1px solid #d6dbe3; border-radius:7px;
+    font-size:.95rem; font-family:'IBM Plex Mono',monospace; background:#fcfcfd;
+  }
+  .field input:focus{border-color:var(--brass);}
+  .field .hint{font-size:.74rem; color:var(--muted); margin-top:5px; font-family:'Inter',sans-serif;}
+
+  .form-error{
+    background:#fbeae7; color:var(--warn); border:1px solid #efc9c1;
+    padding:10px 13px; border-radius:7px; font-size:.84rem; margin-bottom:16px;
+  }
+
+  .setup-note{
+    font-size:.82rem; color:var(--muted); background:#f4f6f8; border:1px solid #e3e7ee;
+    border-radius:7px; padding:12px 14px; margin-bottom:20px; line-height:1.5;
+  }
+
+  /* ============ PORTAL HEADER ============ */
+  .portal{width:100%; max-width:760px; margin:0 auto;}
+  .portal-header{
+    background:var(--ink); color:#fff; border-radius:0 0 14px 14px;
+    padding:20px 26px 0; margin:0 -24px 0;
+  }
+  @media(min-width:540px){ .portal-header{ margin:0; border-radius:14px 14px 0 0; padding:24px 32px 0; } }
+  .portal-header__row{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .portal-header__firm{font-size:1.15rem; font-weight:600; margin:0;}
+  .portal-header__firm-tag{
+    font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; color:#c9aa64; margin:2px 0 0;
+  }
+  .portal-header__client{text-align:right;}
+  .portal-header__client p:first-child{font-weight:600; font-size:.92rem; margin:0;}
+  .portal-header__client p:last-child{margin:2px 0 0; font-size:.74rem; color:rgba(255,255,255,.55); font-family:'IBM Plex Mono',monospace;}
+  .signout{
+    background:none; border:1px solid rgba(255,255,255,.25); color:rgba(255,255,255,.85);
+    font-size:.74rem; padding:5px 11px; border-radius:5px; cursor:pointer; margin-top:8px;
+  }
+  .signout:hover{border-color:#c9aa64; color:#c9aa64;}
+
+  .tabs{display:flex; gap:28px; margin-top:22px;}
+  .tab{
+    background:none; border:none; color:rgba(255,255,255,.55); font-weight:600;
+    font-size:.9rem; padding:0 0 14px; cursor:pointer; border-bottom:3px solid transparent;
+    position:relative; top:1px;
+  }
+  .tab.is-active{color:#fff; border-bottom-color:var(--brass);}
+
+  .portal-main{
+    background:#fff; border-radius:0 0 14px 14px; padding:24px 26px 40px;
+    margin:0 -24px; min-height:50vh;
+  }
+  @media(min-width:540px){ .portal-main{ margin:0; border-radius:0 0 14px 14px; box-shadow:var(--shadow);} }
+
+  /* ============ STATES ============ */
+  .state{text-align:center; padding:56px 16px; max-width:340px; margin:0 auto;}
+  .state__title{font-size:1.05rem; margin:0 0 6px;}
+  .state p{color:var(--muted); font-size:.9rem; line-height:1.55; margin:0 0 18px;}
+  .spinner{
+    width:28px; height:28px; border-radius:50%; border:3px solid #e3e7ee; border-top-color:var(--brass);
+    margin:0 auto 16px; animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media(prefers-reduced-motion:reduce){ .spinner{animation:none;} }
+
+  /* ============ BILL CARDS ============ */
+  .bill-list{display:flex; flex-direction:column; gap:14px;}
+  .bill-card{
+    background:var(--paper); border:1px solid var(--paper-line); border-radius:10px;
+    padding:18px 20px; position:relative; overflow:hidden;
+  }
+  .bill-card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--brass);
+  }
+  .bill-card__top{display:flex; align-items:flex-start; justify-content:space-between; gap:14px;}
+  .bill-card__no{font-size:.95rem; font-weight:600; margin:0;}
+  .bill-card__date{font-size:.78rem; color:var(--muted); margin:2px 0 0;}
+  .bill-card__rule{border-top:1px dashed var(--paper-line); margin:16px 0;}
+  .bill-card__bottom{display:flex; align-items:center; justify-content:space-between;}
+  .bill-card__total{font-size:1.15rem; font-weight:600;}
+
+  .stamp{
+    width:64px; height:64px; min-width:64px; border-radius:50%; border:2.5px solid currentColor;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:.64rem;
+    letter-spacing:.04em; text-transform:uppercase; transform:rotate(-9deg);
+    position:relative; flex-shrink:0; animation:stampIn .35s ease-out;
+  }
+  .stamp::after{
+    content:''; position:absolute; inset:5px; border:1px solid currentColor; border-radius:50%; opacity:.45;
+  }
+  .stamp--lg{width:88px; height:88px; font-size:.78rem;}
+  .stamp--ok{color:var(--ok);}
+  .stamp--warn{color:var(--warn);}
+  .stamp--brass{color:var(--brass-dark);}
+  .stamp--slate{color:var(--slate);}
+  @keyframes stampIn{
+    0%{opacity:0; transform:scale(1.7) rotate(-9deg);}
+    60%{opacity:1; transform:scale(.9) rotate(-9deg);}
+    100%{opacity:1; transform:scale(1) rotate(-9deg);}
+  }
+  @media(prefers-reduced-motion:reduce){ .stamp{animation:none;} }
+
+  /* ============ DOCUMENTS ============ */
+  .doc-list{display:flex; flex-direction:column;}
+  .doc-row{
+    display:flex; align-items:center; gap:14px; padding:14px 0;
+    border-bottom:1px solid #eceef2;
+  }
+  .doc-row:last-child{border-bottom:none;}
+  .doc-tag{
+    min-width:54px; text-align:center; background:var(--ink); color:#fff;
+    font-size:.66rem; font-weight:600; padding:6px 4px; border-radius:5px; letter-spacing:.03em;
+  }
+  .doc-row__info{flex:1; min-width:0;}
+  .doc-row__name{margin:0; font-size:.9rem; font-weight:500; word-break:break-word;}
+  .doc-row__meta{margin:2px 0 0; font-size:.76rem; color:var(--muted);}
+
+  /* ============ FILTER BAR ============ */
+  .filter-bar{
+    display:flex; align-items:center; gap:10px; margin-bottom:20px; flex-wrap:wrap;
+  }
+  .search-wrap{
+    flex:1; min-width:180px; position:relative; display:flex; align-items:center;
+  }
+  .search-icon{
+    position:absolute; left:11px; width:16px; height:16px;
+    color:var(--muted); pointer-events:none; flex-shrink:0;
+  }
+  .filter-search{
+    width:100%; padding:9px 13px 9px 35px; border:1px solid #d6dbe3;
+    border-radius:7px; font-size:.88rem; font-family:'Inter',sans-serif;
+    background:#fcfcfd; color:var(--text); outline:none; transition:border-color .15s;
+  }
+  .filter-search:focus{border-color:var(--brass);}
+  .filter-search::placeholder{color:var(--muted);}
+  .filter-ay{
+    padding:9px 32px 9px 12px; border:1px solid #d6dbe3; border-radius:7px;
+    font-size:.88rem; font-family:'Inter',sans-serif;
+    background:#fcfcfd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+    appearance:none; -webkit-appearance:none; color:var(--text); cursor:pointer;
+    outline:none; transition:border-color .15s; white-space:nowrap;
+  }
+  .filter-ay:focus{border-color:var(--brass);}
+  .filter-results{
+    font-size:.76rem; color:var(--muted); padding:2px 0; flex-shrink:0;
+    min-width:60px; text-align:right;
+  }
+
+  /* ============ MODAL / INVOICE DOCUMENT ============ */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(16,23,40,.55); display:flex;
+    align-items:flex-start; justify-content:center; padding:32px 16px; z-index:50;
+    overflow-y:auto;
+  }
+  .modal-panel{
+    background:var(--paper); max-width:640px; width:100%; border-radius:12px;
+    box-shadow:0 20px 50px rgba(0,0,0,.3); overflow:hidden;
+  }
+  .modal-toolbar{
+    display:flex; justify-content:flex-end; gap:10px; padding:14px 18px;
+    background:#f1ece0; border-bottom:1px solid var(--paper-line);
+  }
+  .modal-body{padding:30px 34px 38px;}
+
+  .invoice-doc__head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:22px;}
+  .invoice-doc__firm{font-size:1.3rem; margin:0;}
+  .invoice-doc__tag{margin:2px 0 0; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--brass-dark); font-weight:600;}
+  .invoice-doc__meta{display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:22px;}
+  .invoice-doc__meta p{margin:0 0 3px; font-size:.88rem;}
+  .invoice-doc__nums p{display:flex; justify-content:space-between; gap:18px; min-width:200px;}
+  .invoice-doc__nums .eyebrow{margin:0;}
+
+  table.invoice-doc__table{width:100%; border-collapse:collapse; margin-bottom:18px; font-size:.86rem;}
+  table.invoice-doc__table th,table.invoice-doc__table td{
+    border-bottom:1px solid var(--paper-line); padding:9px 8px; text-align:left;
+  }
+  table.invoice-doc__table th{font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--brass-dark);}
+  table.invoice-doc__table td.num, table.invoice-doc__table th.num{text-align:right;}
+
+  table.invoice-doc__totals{width:100%; max-width:300px; margin-left:auto; border-collapse:collapse; font-size:.88rem;}
+  table.invoice-doc__totals td{padding:6px 4px;}
+  table.invoice-doc__totals td.num{text-align:right;}
+  table.invoice-doc__totals tr.invoice-doc__grand td{
+    border-top:2px solid var(--ink); font-weight:700; font-size:1.02rem; padding-top:10px;
+  }
+  .invoice-doc__words{
+    font-size:.82rem; font-style:italic; color:var(--muted); margin:16px 0 0;
+    border-top:1px dashed var(--paper-line); padding-top:14px;
+  }
+  .invoice-payment{
+    margin-top:18px; background:#eef4f0; border:1px solid #cfe3d6; border-radius:8px;
+    padding:12px 16px;
+  }
+  .invoice-payment p{margin:0; font-size:.85rem;}
+
+  /* ============ MISC ============ */
+  .panel{max-width:680px; margin:0 auto;}
+  .footnote{text-align:center; font-size:.76rem; color:var(--muted); margin-top:18px;}
+
+  @media print{
+    body *{visibility:hidden;}
+    #invoiceModal, #invoiceModal *{visibility:visible;}
+    #invoiceModal{position:absolute; top:0; left:0; width:100%; padding:0; background:#fff; display:block;}
+    .modal-panel{box-shadow:none; border-radius:0; max-width:100%;}
+    .no-print{display:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ============ SETUP (first-run portal connection) ============ -->
+  <section id="view-setup" class="view hidden">
+    <div class="card">
+      <div class="seal">SA</div>
+      <h1>Connect the portal</h1>
+      <p class="subtitle">One-time setup for this device</p>
+      <div class="setup-note">
+        Paste the Apps Script Web App URL your office administrator gave you (ends in <span class="font-mono">/exec</span>). This is saved only on this device.
+      </div>
+      <form id="setupForm">
+        <div class="field">
+          <label for="setupUrl">Web App URL</label>
+          <input id="setupUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" required>
+        </div>
+        <button class="btn btn--full" type="submit">Save and continue</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ LOGIN ============ -->
+  <section id="view-login" class="view hidden">
+    <div class="card">
+      <div class="seal">SA</div>
+      <h1>Client Portal</h1>
+      <p class="subtitle">S S A H &amp; Associates</p>
+      <div id="loginError"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginPan">PAN</label>
+          <input id="loginPan" type="text" maxlength="10" autocomplete="off" placeholder="ABCDE1234F" required>
+        </div>
+        <div class="field">
+          <label for="loginMobile">Mobile number</label>
+          <input id="loginMobile" type="tel" placeholder="10-digit mobile" required>
+          <p class="hint">Enter the PAN and mobile number registered with our office.</p>
+        </div>
+        <button class="btn btn--full" type="submit" id="loginSubmit">Verify and continue</button>
+      </form>
+      <p class="footnote" style="margin-top:24px;"><button type="button" class="btn--text" id="showSetupLink">Change portal connection</button></p>
+    </div>
+  </section>
+
+  <!-- ============ PORTAL ============ -->
+  <section id="view-portal" class="view view--top hidden">
+    <div class="portal">
+      <div class="portal-header">
+        <div class="portal-header__row">
+          <div>
+            <p class="portal-header__firm font-display">S S A H &amp; Associates</p>
+            <p class="portal-header__firm-tag">Client Portal</p>
+          </div>
+          <div class="portal-header__client">
+            <p id="clientName">—</p>
+            <p id="clientPan">—</p>
+            <button class="signout" id="signOutBtn">Sign out</button>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="tab is-active" data-tab="bills">Bills</button>
+          <button class="tab" data-tab="documents">Documents</button>
+        </div>
+      </div>
+      <div class="portal-main">
+        <div id="panel-bills" class="panel"></div>
+        <div id="panel-documents" class="panel hidden"></div>
+      </div>
+      <p class="footnote">For any discrepancy in your bills or documents, please contact our office directly.</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ INVOICE MODAL ============ -->
+<div id="invoiceModal" class="modal-overlay hidden">
+  <div class="modal-panel">
+    <div class="modal-toolbar no-print">
+      <button class="btn btn--ghost" id="printInvoiceBtn">Print / Save as PDF</button>
+      <button class="btn btn--ghost" id="closeInvoiceBtn">Close</button>
+    </div>
+    <div class="modal-body" id="invoiceModalBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ====== CONFIG ======
+  // Paste your Apps Script Web App /exec URL below to pre-configure this
+  // for every client (recommended), or leave blank to let the portal
+  // ask for it once and remember it on each device.
+  var HARDCODED_WEB_APP_URL = '';
+
+  var STORAGE_URL_KEY = 'lxt_webapp_url';
+  var SESSION_CLIENT_KEY = 'lxt_client';
+
+  var cachedBills = [];
+  var cachedDocs  = [];
+  var billsLoaded = false;
+  var docsLoaded  = false;
+
+  // ====== STORAGE HELPERS ======
+  function getWebAppUrl(){
+    return HARDCODED_WEB_APP_URL || localStorage.getItem(STORAGE_URL_KEY) || '';
+  }
+  function setWebAppUrl(url){
+    localStorage.setItem(STORAGE_URL_KEY, url.trim());
+  }
+  function getCurrentClient(){
+    try{
+      var raw = sessionStorage.getItem(SESSION_CLIENT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ return null; }
+  }
+  function setCurrentClient(client){
+    sessionStorage.setItem(SESSION_CLIENT_KEY, JSON.stringify(client));
+  }
+  function clearCurrentClient(){
+    sessionStorage.removeItem(SESSION_CLIENT_KEY);
+  }
+
+  // ====== JSONP / API ======
+  var jsonpCounter = 0;
+  function jsonp(action, params){
+    return new Promise(function(resolve, reject){
+      var url = getWebAppUrl();
+      if(!url){ reject(new Error('Portal is not connected yet.')); return; }
+      var cbName = '__lxt_cb_' + (jsonpCounter++) + '_' + Date.now();
+      var script = document.createElement('script');
+      var settled = false;
+
+      function cleanup(){
+        delete window[cbName];
+        if(script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = function(response){
+        if(settled) return;
+        settled = true;
+        cleanup();
+        resolve(response);
+      };
+
+      var qp = new URLSearchParams(Object.assign({}, params || {}, { action: action, callback: cbName }));
+      script.src = url + (url.indexOf('?') > -1 ? '&' : '?') + qp.toString();
+      script.onerror = function(){
+        if(settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error('Could not reach the portal server. Check your connection.'));
+      };
+      document.body.appendChild(script);
+
+      setTimeout(function(){
+        if(settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error('The request timed out. Please try again.'));
+      }, 20000);
+    });
+  }
+
+  function api(action, params){
+    return jsonp(action, params).then(function(res){
+      if(!res || res.success !== true){
+        throw new Error((res && res.error) || 'Something went wrong.');
+      }
+      return res.data;
+    });
+  }
+
+  // ====== UTILITIES ======
+  function escapeHtml(str){
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  function fmtINR(n){
+    var num = parseFloat(n);
+    if(isNaN(num)) num = 0;
+    return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  }
+
+  function formatDate(s){
+    if(!s) return '—';
+    var d = new Date(String(s).length <= 10 ? s + 'T00:00:00' : s);
+    if(isNaN(d.getTime())) return s;
+    return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+  }
+
+  function humanSize(bytes){
+    bytes = parseInt(bytes, 10) || 0;
+    if(bytes < 1024) return bytes + ' B';
+    if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/1024/1024).toFixed(1) + ' MB';
+  }
+
+  function extTag(name){
+    var parts = String(name||'').split('.');
+    var ext = parts.length > 1 ? parts.pop().toUpperCase() : '';
+    return (ext || 'FILE').slice(0,4);
+  }
+
+  // ====== ASSESSMENT YEAR HELPERS ======
+  function getAssessmentYear(dateStr){
+    if(!dateStr) return null;
+    var d = new Date(String(dateStr).length <= 10 ? dateStr + 'T00:00:00' : dateStr);
+    if(isNaN(d.getTime())) return null;
+    var yr  = d.getFullYear();
+    var mon = d.getMonth() + 1; // 1-based
+    // Indian FY: Apr-Mar; AY follows the year after FY
+    var fyStart = mon >= 4 ? yr : yr - 1;
+    return 'AY ' + (fyStart + 1) + '-' + String(fyStart + 2).slice(2);
+  }
+
+  function filterBarMarkup(prefix, placeholder){
+    return '' +
+      '<div class="filter-bar" id="' + prefix + '-filter-bar">' +
+        '<div class="search-wrap">' +
+          '<svg class="search-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<circle cx="8.5" cy="8.5" r="5.25" stroke="currentColor" stroke-width="1.5"/>' +
+            '<path d="M13 13l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' +
+          '</svg>' +
+          '<input type="text" id="' + prefix + '-search" class="filter-search" placeholder="' + placeholder + '">' +
+        '</div>' +
+        '<select id="' + prefix + '-ay" class="filter-ay" title="Filter by Assessment Year">' +
+          '<option value="">All Years</option>' +
+        '</select>' +
+        '<span class="filter-results" id="' + prefix + '-count"></span>' +
+      '</div>';
+  }
+
+  function populateAYSelect(selectId, items, dateField){
+    var select = document.getElementById(selectId);
+    if(!select) return;
+    var seen = {};
+    items.forEach(function(item){
+      var ay = getAssessmentYear(item[dateField]);
+      if(ay) seen[ay] = true;
+    });
+    var years = Object.keys(seen).sort().reverse();
+    years.forEach(function(ay){
+      var opt = document.createElement('option');
+      opt.value = ay; opt.textContent = ay;
+      select.appendChild(opt);
+    });
+  }
+
+  function updateResultCount(id, shown, total){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.textContent = shown === total ? total + ' item' + (total !== 1 ? 's' : '') : shown + ' of ' + total;
+  }
+
+  function statusMeta(status){
+    var s = (status || '').toLowerCase();
+    if(s === 'paid') return { label:'Paid', cls:'ok' };
+    if(s === 'overdue') return { label:'Overdue', cls:'warn' };
+    if(s === 'sent') return { label:'Sent', cls:'brass' };
+    return { label: status || 'Draft', cls:'slate' };
+  }
+
+  function numberToWordsINR(num){
+    num = Math.round((parseFloat(num) || 0) * 100) / 100;
+    var rupees = Math.floor(num);
+    var paise = Math.round((num - rupees) * 100);
+    var ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten',
+      'Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+    var tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+
+    function twoDigits(n){
+      if(n === 0) return '';
+      if(n < 20) return ones[n];
+      var t = Math.floor(n/10), r = n%10;
+      return (tens[t] + (r ? ' ' + ones[r] : '')).trim();
+    }
+    function threeDigits(n){
+      var h = Math.floor(n/100), r = n%100, s = '';
+      if(h) s += ones[h] + ' Hundred';
+      if(r) s += (s ? ' ' : '') + twoDigits(r);
+      return s;
+    }
+    function inWords(n){
+      if(n === 0) return 'Zero';
+      var parts = [];
+      var crore = Math.floor(n / 10000000); n %= 10000000;
+      var lakh  = Math.floor(n / 100000);    n %= 100000;
+      var thousand = Math.floor(n / 1000);   n %= 1000;
+      var rest = n;
+      if(crore) parts.push(threeDigits(crore), 'Crore');
+      if(lakh) parts.push(threeDigits(lakh), 'Lakh');
+      if(thousand) parts.push(threeDigits(thousand), 'Thousand');
+      if(rest) parts.push(threeDigits(rest));
+      return parts.filter(Boolean).join(' ');
+    }
+    var words = 'Rupees ' + inWords(rupees);
+    if(paise > 0) words += ' and ' + twoDigits(paise) + ' Paise';
+    words += ' Only';
+    return words;
+  }
+
+  // ====== VIEW SWITCHING ======
+  function showView(name){
+    ['setup','login','portal'].forEach(function(v){
+      document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+    });
+  }
+
+  // ====== STATE MARKUP HELPERS ======
+  function loadingMarkup(text){
+    return '<div class="state state--loading"><div class="spinner"></div><p>' + escapeHtml(text) + '</p></div>';
+  }
+  function emptyMarkup(title, body){
+    return '<div class="state state--empty"><p class="state__title font-display">' + escapeHtml(title) + '</p><p>' + escapeHtml(body) + '</p></div>';
+  }
+  function errorMarkup(message, retryAction){
+    return '<div class="state state--error"><p class="state__title font-display">Couldn\u2019t load this</p><p>' + escapeHtml(message) +
+      '</p><button class="btn" data-retry="' + retryAction + '">Try again</button></div>';
+  }
+
+  // ====== SETUP ======
+  document.getElementById('setupForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var url = document.getElementById('setupUrl').value.trim();
+    if(!url) return;
+    setWebAppUrl(url);
+    boot();
+  });
+  document.getElementById('showSetupLink').addEventListener('click', function(){
+    document.getElementById('setupUrl').value = getWebAppUrl();
+    showView('setup');
+  });
+
+  // ====== LOGIN ======
+  function attemptLogin(panRaw, mobileRaw){
+    var pan = panRaw.trim().toUpperCase();
+    var mobileDigits = mobileRaw.replace(/\D/g, '').slice(-10);
+    if(pan.length < 4){
+      return Promise.reject(new Error('Enter a valid PAN.'));
+    }
+    if(mobileDigits.length !== 10){
+      return Promise.reject(new Error('Enter a valid 10-digit mobile number.'));
+    }
+    return api('getClients', { search: pan }).then(function(clients){
+      var match = (clients || []).find(function(c){
+        var cPan = (c.pan || '').toUpperCase().trim();
+        var cMobile = (c.mobile || '').replace(/\D/g, '').slice(-10);
+        return cPan === pan && cMobile === mobileDigits;
+      });
+      if(!match){
+        throw new Error('We could not match a client record to that PAN and mobile number. Please double-check the details or contact our office.');
+      }
+      return match;
+    });
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var errorBox = document.getElementById('loginError');
+    var submitBtn = document.getElementById('loginSubmit');
+    errorBox.innerHTML = '';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Verifying…';
+
+    var pan = document.getElementById('loginPan').value;
+    var mobile = document.getElementById('loginMobile').value;
+
+    attemptLogin(pan, mobile).then(function(client){
+      setCurrentClient(client);
+      enterPortal(client);
+    }).catch(function(err){
+      errorBox.innerHTML = '<div class="form-error">' + escapeHtml(err.message) + '</div>';
+    }).finally(function(){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Verify and continue';
+    });
+  });
+
+  // ====== PORTAL ======
+  function enterPortal(client){
+    document.getElementById('clientName').textContent = client.name || 'Client';
+    document.getElementById('clientPan').textContent = client.pan || '';
+    billsLoaded = false;
+    docsLoaded = false;
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('is-active', t.dataset.tab === 'bills'); });
+    document.getElementById('panel-bills').classList.remove('hidden');
+    document.getElementById('panel-documents').classList.add('hidden');
+    showView('portal');
+    loadBills();
+  }
+
+  document.getElementById('signOutBtn').addEventListener('click', function(){
+    clearCurrentClient();
+    document.getElementById('loginForm').reset();
+    document.getElementById('loginError').innerHTML = '';
+    showView('login');
+  });
+
+  document.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('is-active'); });
+      tab.classList.add('is-active');
+      var target = tab.dataset.tab;
+      document.getElementById('panel-bills').classList.toggle('hidden', target !== 'bills');
+      document.getElementById('panel-documents').classList.toggle('hidden', target !== 'documents');
+      if(target === 'bills' && !billsLoaded){ loadBills(); }
+      if(target === 'documents' && !docsLoaded){ loadDocuments(); }
+    });
+  });
+
+  // ====== BILLS ======
+  function loadBills(){
+    var panel = document.getElementById('panel-bills');
+    panel.innerHTML = loadingMarkup('Fetching your bills…');
+    var client = getCurrentClient();
+    if(!client){ showView('login'); return; }
+    api('getInvoices', { client: client.name }).then(function(data){
+      cachedBills = data || [];
+      billsLoaded = true;
+      renderBills(cachedBills);
+    }).catch(function(err){
+      panel.innerHTML = errorMarkup(err.message, 'loadBills');
+    });
+  }
+
+  function renderBills(list){
+    var panel = document.getElementById('panel-bills');
+    // Scaffold: filter bar + list container
+    panel.innerHTML =
+      filterBarMarkup('bills', 'Search invoice no. or status…') +
+      '<div id="bills-list"></div>';
+
+    populateAYSelect('bills-ay', list, 'date');
+    applyBillsFilter();
+
+    // Attach live filter listeners (once per render)
+    var searchEl = document.getElementById('bills-search');
+    var ayEl     = document.getElementById('bills-ay');
+    if(searchEl) searchEl.addEventListener('input',  applyBillsFilter);
+    if(ayEl)     ayEl.addEventListener('change', applyBillsFilter);
+  }
+
+  function applyBillsFilter(){
+    var container = document.getElementById('bills-list');
+    if(!container) return;
+
+    var query = (document.getElementById('bills-search') || {}).value || '';
+    var ay    = (document.getElementById('bills-ay')    || {}).value || '';
+    query = query.trim().toLowerCase();
+
+    var filtered = cachedBills.filter(function(inv){
+      var matchSearch = !query ||
+        (inv.invNo  || '').toLowerCase().indexOf(query) > -1 ||
+        (inv.status || '').toLowerCase().indexOf(query) > -1 ||
+        fmtINR(inv.total).toLowerCase().indexOf(query) > -1;
+      var matchAY = !ay || getAssessmentYear(inv.date) === ay;
+      return matchSearch && matchAY;
+    });
+
+    updateResultCount('bills-count', filtered.length, cachedBills.length);
+
+    if(!cachedBills.length){
+      container.innerHTML = emptyMarkup('No bills yet', 'Invoices raised in your name will appear here as soon as they are issued.');
+      return;
+    }
+    if(!filtered.length){
+      container.innerHTML = emptyMarkup('No results', 'No bills match your current search or year filter. Try clearing the filters.');
+      return;
+    }
+
+    var sorted = filtered.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+    container.innerHTML = '<div class="bill-list">' + sorted.map(function(inv){
+      var meta = statusMeta(inv.status);
+      return '' +
+        '<article class="bill-card">' +
+          '<div class="bill-card__top">' +
+            '<div>' +
+              '<p class="bill-card__no font-mono">' + escapeHtml(inv.invNo) + '</p>' +
+              '<p class="bill-card__date">' + escapeHtml(formatDate(inv.date)) + '</p>' +
+            '</div>' +
+            '<div class="stamp stamp--' + meta.cls + '">' + escapeHtml(meta.label) + '</div>' +
+          '</div>' +
+          '<div class="bill-card__rule"></div>' +
+          '<div class="bill-card__bottom">' +
+            '<p class="bill-card__total font-mono">' + fmtINR(inv.total) + '</p>' +
+            '<button class="btn btn--ghost" data-view-invoice="' + escapeHtml(inv.id) + '">View invoice</button>' +
+          '</div>' +
+        '</article>';
+    }).join('') + '</div>';
+  }
+
+  document.getElementById('panel-bills').addEventListener('click', function(e){
+    var viewBtn = e.target.closest('[data-view-invoice]');
+    if(viewBtn){ openInvoiceModal(viewBtn.getAttribute('data-view-invoice')); return; }
+    var retryBtn = e.target.closest('[data-retry="loadBills"]');
+    if(retryBtn){ loadBills(); }
+  });
+
+  // ====== DOCUMENTS ======
+  function loadDocuments(){
+    var panel = document.getElementById('panel-documents');
+    panel.innerHTML = loadingMarkup('Fetching your documents…');
+    var client = getCurrentClient();
+    if(!client){ showView('login'); return; }
+    api('getFiles', { clientName: client.name, pan: client.pan }).then(function(files){
+      cachedDocs = files || [];
+      docsLoaded = true;
+      renderDocuments(cachedDocs);
+    }).catch(function(err){
+      panel.innerHTML = errorMarkup(err.message, 'loadDocuments');
+    });
+  }
+
+  function renderDocuments(files){
+    var panel = document.getElementById('panel-documents');
+    // Scaffold: filter bar + list container
+    panel.innerHTML =
+      filterBarMarkup('docs', 'Search file name…') +
+      '<div id="docs-list"></div>';
+
+    populateAYSelect('docs-ay', files, 'uploadedAt');
+    applyDocsFilter();
+
+    var searchEl = document.getElementById('docs-search');
+    var ayEl     = document.getElementById('docs-ay');
+    if(searchEl) searchEl.addEventListener('input',  applyDocsFilter);
+    if(ayEl)     ayEl.addEventListener('change', applyDocsFilter);
+  }
+
+  function applyDocsFilter(){
+    var container = document.getElementById('docs-list');
+    if(!container) return;
+
+    var query = (document.getElementById('docs-search') || {}).value || '';
+    var ay    = (document.getElementById('docs-ay')    || {}).value || '';
+    query = query.trim().toLowerCase();
+
+    var filtered = cachedDocs.filter(function(f){
+      var matchSearch = !query ||
+        (f.name || '').toLowerCase().indexOf(query) > -1 ||
+        (f.uploadedAt || '').toLowerCase().indexOf(query) > -1;
+      var matchAY = !ay || getAssessmentYear(f.uploadedAt) === ay;
+      return matchSearch && matchAY;
+    });
+
+    updateResultCount('docs-count', filtered.length, cachedDocs.length);
+
+    if(!cachedDocs.length){
+      container.innerHTML = emptyMarkup('No documents yet', 'Files shared by our office for your records will appear here.');
+      return;
+    }
+    if(!filtered.length){
+      container.innerHTML = emptyMarkup('No results', 'No documents match your current search or year filter. Try clearing the filters.');
+      return;
+    }
+
+    container.innerHTML = '<div class="doc-list">' + filtered.map(function(f){
+      return '' +
+        '<div class="doc-row">' +
+          '<span class="doc-tag font-mono">' + escapeHtml(extTag(f.name)) + '</span>' +
+          '<div class="doc-row__info">' +
+            '<p class="doc-row__name">' + escapeHtml(f.name) + '</p>' +
+            '<p class="doc-row__meta">' + escapeHtml(humanSize(f.size)) + ' · ' + escapeHtml(f.uploadedAt) + '</p>' +
+          '</div>' +
+          '<a class="btn btn--ghost" href="' + f.driveUrl + '" target="_blank" rel="noopener">Open</a>' +
+        '</div>';
+    }).join('') + '</div>';
+  }
+
+  document.getElementById('panel-documents').addEventListener('click', function(e){
+    var retryBtn = e.target.closest('[data-retry="loadDocuments"]');
+    if(retryBtn){ loadDocuments(); }
+  });
+
+  // ====== INVOICE MODAL ======
+  function getLineItems(inv){
+    var items = Array.isArray(inv.lineItems) ? inv.lineItems : [];
+    return items.map(function(it){
+      return {
+        desc: it.description != null ? it.description : (it.desc != null ? it.desc : (it.particulars != null ? it.particulars : (it.item != null ? it.item : (it.name != null ? it.name : '')))),
+        qty: it.qty != null ? it.qty : (it.quantity != null ? it.quantity : ''),
+        rate: it.rate != null ? it.rate : (it.price != null ? it.price : (it.unitPrice != null ? it.unitPrice : '')),
+        amount: it.amount != null ? it.amount : (it.total != null ? it.total : (it.value != null ? it.value : ''))
+      };
+    });
+  }
+
+  function renderInvoiceDoc(inv){
+    var items = getLineItems(inv);
+    var meta = statusMeta(inv.status);
+
+    var rows = items.map(function(it, i){
+      return '' +
+        '<tr>' +
+          '<td>' + (i+1) + '</td>' +
+          '<td>' + escapeHtml(it.desc) + '</td>' +
+          '<td class="num">' + escapeHtml(it.qty) + '</td>' +
+          '<td class="num font-mono">' + (it.rate !== '' ? fmtINR(it.rate) : '') + '</td>' +
+          '<td class="num font-mono">' + (it.amount !== '' ? fmtINR(it.amount) : '') + '</td>' +
+        '</tr>';
+    }).join('');
+    if(!rows){
+      rows = '<tr><td colspan="5" class="muted">Line item details not available — total shown below.</td></tr>';
+    }
+
+    var cgstRate = parseFloat(inv.cgstRate || 0);
+    var sgstRate = parseFloat(inv.sgstRate || 0);
+    var taxRows;
+    if(inv.igstMode){
+      taxRows = '<tr><td>IGST @ ' + (cgstRate + sgstRate).toFixed(1) + '%</td><td class="num font-mono">' + fmtINR(inv.igstAmt) + '</td></tr>';
+    } else {
+      taxRows = '' +
+        '<tr><td>CGST @ ' + cgstRate.toFixed(1) + '%</td><td class="num font-mono">' + fmtINR(inv.cgstAmt) + '</td></tr>' +
+        '<tr><td>SGST @ ' + sgstRate.toFixed(1) + '%</td><td class="num font-mono">' + fmtINR(inv.sgstAmt) + '</td></tr>';
+    }
+
+    var paymentBlock = '';
+    if(inv.payment){
+      paymentBlock = '' +
+        '<div class="invoice-payment">' +
+          '<p class="eyebrow">Payment received</p>' +
+          '<p>' + escapeHtml(formatDate(inv.payment.date)) + ' · ' + escapeHtml(inv.payment.mode) +
+            (inv.payment.utr ? ' · Ref: ' + escapeHtml(inv.payment.utr) : '') + '</p>' +
+        '</div>';
+    }
+
+    return '' +
+      '<div class="invoice-doc">' +
+        '<div class="invoice-doc__head">' +
+          '<div>' +
+            '<p class="invoice-doc__firm font-display">S S A H &amp; Associates</p>' +
+            '<p class="invoice-doc__tag">Tax Invoice</p>' +
+          '</div>' +
+          '<div class="stamp stamp--lg stamp--' + meta.cls + '">' + escapeHtml(meta.label) + '</div>' +
+        '</div>' +
+        '<div class="invoice-doc__meta">' +
+          '<div>' +
+            '<p class="eyebrow">Billed to</p>' +
+            '<p>' + escapeHtml(inv.client) + '</p>' +
+            (inv.clientAddr ? '<p class="muted">' + escapeHtml(inv.clientAddr) + '</p>' : '') +
+            (inv.clientState ? '<p class="muted">' + escapeHtml(inv.clientState) + '</p>' : '') +
+            (inv.clientGSTIN ? '<p class="font-mono muted">GSTIN ' + escapeHtml(inv.clientGSTIN) + '</p>' : '') +
+          '</div>' +
+          '<div class="invoice-doc__nums">' +
+            '<p><span class="eyebrow">Invoice no.</span><span class="font-mono">' + escapeHtml(inv.invNo) + '</span></p>' +
+            '<p><span class="eyebrow">Date</span><span class="font-mono">' + escapeHtml(formatDate(inv.date)) + '</span></p>' +
+            (inv.hsnSac ? '<p><span class="eyebrow">HSN/SAC</span><span class="font-mono">' + escapeHtml(inv.hsnSac) + '</span></p>' : '') +
+          '</div>' +
+        '</div>' +
+        '<table class="invoice-doc__table">' +
+          '<thead><tr><th>#</th><th>Particulars</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+        '</table>' +
+        '<table class="invoice-doc__totals">' +
+          '<tr><td>Taxable value</td><td class="num font-mono">' + fmtINR(inv.taxable) + '</td></tr>' +
+          taxRows +
+          '<tr class="invoice-doc__grand"><td>Total</td><td class="num font-mono">' + fmtINR(inv.total) + '</td></tr>' +
+        '</table>' +
+        '<p class="invoice-doc__words">' + escapeHtml(numberToWordsINR(inv.total)) + '</p>' +
+        paymentBlock +
+      '</div>';
+  }
+
+  function openInvoiceModal(invoiceId){
+    var inv = cachedBills.find(function(b){ return String(b.id) === String(invoiceId); });
+    if(!inv) return;
+    document.getElementById('invoiceModalBody').innerHTML = renderInvoiceDoc(inv);
+    document.getElementById('invoiceModal').classList.remove('hidden');
+  }
+  function closeInvoiceModal(){
+    document.getElementById('invoiceModal').classList.add('hidden');
+  }
+
+  document.getElementById('closeInvoiceBtn').addEventListener('click', closeInvoiceModal);
+  document.getElementById('printInvoiceBtn').addEventListener('click', function(){ window.print(); });
+  document.getElementById('invoiceModal').addEventListener('click', function(e){
+    if(e.target.id === 'invoiceModal') closeInvoiceModal();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeInvoiceModal();
+  });
+
+  // ====== BOOT ======
+  function boot(){
+    var url = getWebAppUrl();
+    if(!url){ showView('setup'); return; }
+    var client = getCurrentClient();
+    if(client){ enterPortal(client); }
+    else{ showView('login'); }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
